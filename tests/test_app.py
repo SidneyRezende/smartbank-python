@@ -21,7 +21,10 @@ class BankingFlowTests(unittest.TestCase):
         self.client = app.test_client()
 
     def tearDown(self):
+        # Drop the test client before removing its temporary SQLite database.
         self.client = None
+        import gc
+        gc.collect()
         self.temp_dir.cleanup()
 
     def register(self, name, email):
@@ -31,8 +34,14 @@ class BankingFlowTests(unittest.TestCase):
         )
 
     def rows(self, sql, params=()):
-        with sqlite3.connect(self.database) as connection:
+        # sqlite3.Connection's context manager commits/rolls back but does not
+        # close the connection. Close it explicitly so Windows can remove the
+        # temporary database during tearDown.
+        connection = sqlite3.connect(self.database)
+        try:
             return connection.execute(sql, params).fetchall()
+        finally:
+            connection.close()
 
     def test_registration_creates_user_and_account(self):
         response = self.register("Cliente Um", "one@example.com")
