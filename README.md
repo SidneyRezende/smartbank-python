@@ -108,7 +108,7 @@ Run the unit tests with:
 python -m unittest discover -s tests -v
 ```
 
-The test module covers monetary input parsing. Automated integration and security testing should be expanded before deployment.
+The suite includes monetary input unit tests and integration tests for registration, deposits, withdrawals, insufficient balance, transfers between two accounts, self-transfer rejection and CSRF enforcement. GitHub Actions runs the test suite on pushes to the main and feature branches and on pull requests.
 
 ## Author
 
