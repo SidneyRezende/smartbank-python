@@ -2,31 +2,30 @@
 
 A demonstrative banking web application built with **Python**, **Flask**, **SQLite**, HTML and CSS.
 
-SmartBank Python is an educational full-stack project that simulates common banking operations. It was created to practise backend development, authentication, data persistence, transaction handling and responsive web interfaces.
+SmartBank Python is an educational full-stack project that simulates common banking operations. It demonstrates backend development, authentication, persistent data, transaction handling and a responsive web interface.
 
 > **Educational project only.** This software is not a real bank, payment service or financial institution. Do not use real money, real banking credentials or sensitive personal information.
 
 ## Features
 
-- User registration and login
-- Password hashing
+- User registration and login with password hashing
 - Automatic account creation
 - Account balance overview
-- Deposits and withdrawals
-- Transfers between registered accounts
+- Deposits, withdrawals and transfers between registered accounts
 - Transaction statement / history
-- SQLite persistence
-- Brazilian Real (BRL) amount validation using integer cents
-- Responsive HTML/CSS interface
+- SQLite persistence and transaction records
+- Brazilian Real input validation, including thousands separators
+- CSRF protection for state-changing forms
+- Safer session cookie defaults and production secret-key requirement
+- Atomic database updates for withdrawals and transfers
 
 ## Technology stack
 
 - Python 3.12+
 - Flask 3.x
+- Flask-WTF (CSRF protection)
 - SQLite
-- HTML5
-- CSS3
-- Jinja templates
+- HTML5, CSS3 and Jinja
 
 ## Project structure
 
@@ -35,16 +34,8 @@ smartbank-python/
 ├── app.py
 ├── requirements.txt
 ├── templates/
-│   ├── base.html
-│   ├── home.html
-│   ├── register.html
-│   ├── login.html
-│   ├── dashboard.html
-│   └── statement.html
 ├── static/
-│   └── style.css
 └── tests/
-    └── test_money.py
 ```
 
 ## Run locally
@@ -56,7 +47,7 @@ git clone https://github.com/SidneyRezende/smartbank-python.git
 cd smartbank-python
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
 Windows PowerShell:
 
@@ -65,7 +56,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks script activation, invoke the environment's Python directly:
+If PowerShell blocks script activation, run the environment's Python directly:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -78,6 +69,7 @@ macOS / Linux:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python app.py
 ```
 
 ### 3. Install dependencies
@@ -92,31 +84,31 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+Open http://127.0.0.1:5000.
+
+## Configuration
+
+For local development, the application uses a development-only fallback secret. Before deployment, set:
+
+- `APP_ENV=production`
+- `SECRET_KEY` to a long, random secret value
+- `SMARTBANK_DATABASE` to a persistent database file path
+
+In production, the application refuses to start when `SECRET_KEY` is missing. Production cookies are configured as HTTP-only, SameSite=Lax and Secure.
 
 ## Security and production status
 
-This repository is an educational prototype and has **not** been audited or prepared for production. Before any public deployment, it requires, at minimum:
+This is an educational prototype and has **not** been audited or prepared for production. Remaining work includes authentication rate limiting, deployment hardening, monitoring, backup strategy, security review and broader integration tests. Use a production WSGI server and HTTPS for any deployment; never expose Flask's development server.
 
-- CSRF protection for state-changing forms
-- Secure secret management and production session-cookie settings
-- Authentication rate limiting and abuse protection
-- Database transaction and concurrency review
-- Input validation and authorization review
-- Automated integration and security tests
-- A production WSGI server, HTTPS and secure deployment configuration
+## Tests
 
-The Flask development server and development secret settings must not be used in production.
-
-## Testing
-
-The project includes a focused test module for monetary input validation. Run the tests with:
+Run the unit tests with:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Only tests actually executed in a given environment should be described as passing. Feature walkthroughs in a local browser are manual checks and are not a substitute for automated integration or security testing.
+The suite includes monetary input unit tests and integration tests for registration, deposits, withdrawals, insufficient balance, transfers between two accounts, self-transfer rejection and CSRF enforcement. GitHub Actions runs the test suite on pushes to the main and feature branches and on pull requests.
 
 ## Author
 
@@ -125,4 +117,4 @@ GitHub: [@SidneyRezende](https://github.com/SidneyRezende)
 
 ## License
 
-No license has been added yet. All rights are reserved unless a license is explicitly added to this repository.
+No license has been added. All rights reserved unless a license is explicitly added to this repository.
