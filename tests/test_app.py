@@ -17,7 +17,6 @@ class BankingFlowTests(unittest.TestCase):
             SECRET_KEY="test-only-secret",
             DATABASE=self.database,
         )
-        init_db()
         self.client = app.test_client()
 
     def tearDown(self):
@@ -42,6 +41,16 @@ class BankingFlowTests(unittest.TestCase):
             return connection.execute(sql, params).fetchall()
         finally:
             connection.close()
+
+
+    def test_health_endpoint_initializes_database(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok"})
+        tables = self.rows(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='accounts'"
+        )
+        self.assertEqual(tables, [("accounts",)])
 
     def test_registration_creates_user_and_account(self):
         response = self.register("Cliente Um", "one@example.com")
