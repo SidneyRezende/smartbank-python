@@ -92,7 +92,7 @@ For local development, the application uses a development-only fallback secret. 
 
 - `APP_ENV=production`
 - `SECRET_KEY` to a long, random secret value
-- `SMARTBANK_DATABASE` to a persistent database file path
+- `SMARTBANK_DATABASE` to a database file path (for local SQLite use)
 
 In production, the application refuses to start when `SECRET_KEY` is missing. Production cookies are configured as HTTP-only, SameSite=Lax and Secure.
 

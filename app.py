@@ -4,7 +4,7 @@ import sqlite3
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -82,6 +82,26 @@ def init_db():
             ON transactions(account_id, id DESC);
             """
         )
+
+
+
+_initialized_database_paths = set()
+
+
+@app.before_request
+def ensure_database_initialized():
+    """Initialize each configured SQLite database once per worker process."""
+    database_path = os.path.abspath(app.config["DATABASE"])
+    if database_path not in _initialized_database_paths:
+        init_db()
+        _initialized_database_paths.add(database_path)
+
+
+@app.route("/health")
+def health():
+    """Lightweight health endpoint for hosting platform checks."""
+    get_db().execute("SELECT 1").fetchone()
+    return jsonify(status="ok"), 200
 
 
 def require_login(view):
