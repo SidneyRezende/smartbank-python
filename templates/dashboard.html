@@ -1,1 +1,47 @@
-{% extends 'base.html' %}{% block content %}<p class="eyebrow">VISÃO GERAL</p><h1>Olá, {{session.get('name')}}</h1><section class="balance"><small>Saldo disponível · Conta {{account.number}}</small><h2>R$ {{'%.2f'|format(account.balance/100)}}</h2></section><section class="grid"><article class="panel"><h2>Depositar</h2><form method="post" action="/transaction/deposit"><label>Valor (R$)<input name="amount" placeholder="100,00" required></label><button class="btn">Depositar</button></form></article><article class="panel"><h2>Levantar</h2><form method="post" action="/transaction/withdrawal"><label>Valor (R$)<input name="amount" placeholder="50,00" required></label><button class="btn secondary">Levantar</button></form></article><article class="panel"><h2>Transferir</h2><form method="post" action="/transfer"><label>Conta destino<input name="account_number" placeholder="SB00000002" required></label><label>Valor (R$)<input name="amount" placeholder="25,00" required></label><button class="btn">Transferir</button></form></article></section><section class="panel"><div class="between"><h2>Movimentações recentes</h2><a href="/statement">Ver extrato</a></div>{% for t in transactions %}<div class="tx"><div><b>{{t.description}}</b><small>{{t.created_at}}</small></div><b>{{'+' if t.kind in ['deposit','transfer_in'] else '-'}} R$ {{'%.2f'|format(t.amount/100)}}</b></div>{% else %}<p>Nenhuma operação realizada.</p>{% endfor %}</section>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow">VISÃO GERAL</p>
+<h1>Olá, {{ session.get('name') }}</h1>
+<section class="balance">
+  <small>Saldo disponível · Conta {{ account.number }}</small>
+  <h2>R$ {{ '%.2f'|format(account.balance / 100) }}</h2>
+</section>
+<section class="grid">
+  <article class="panel">
+    <h2>Depositar</h2>
+    <form method="post" action="{{ url_for('transaction', kind='deposit') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="100,00" required></label>
+      <button class="btn" type="submit">Depositar</button>
+    </form>
+  </article>
+  <article class="panel">
+    <h2>Levantar</h2>
+    <form method="post" action="{{ url_for('transaction', kind='withdrawal') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="50,00" required></label>
+      <button class="btn secondary" type="submit">Levantar</button>
+    </form>
+  </article>
+  <article class="panel">
+    <h2>Transferir</h2>
+    <form method="post" action="{{ url_for('transfer') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Conta destino<input name="account_number" maxlength="20" placeholder="SB00000002" required></label>
+      <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="25,00" required></label>
+      <button class="btn" type="submit">Transferir</button>
+    </form>
+  </article>
+</section>
+<section class="panel">
+  <div class="between"><h2>Movimentações recentes</h2><a href="{{ url_for('statement') }}">Ver extrato</a></div>
+  {% for item in transactions %}
+    <div class="tx">
+      <div><b>{{ item.description }}</b><small>{{ item.created_at }}</small></div>
+      <b>{{ '+' if item.kind in ['deposit', 'transfer_in'] else '-' }} R$ {{ '%.2f'|format(item.amount / 100) }}</b>
+    </div>
+  {% else %}
+    <p>Nenhuma operação realizada.</p>
+  {% endfor %}
+</section>
+{% endblock %}
